@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 # tools/prueba_portales.py — prueba en Chromium móvil (390×844) los PORTALES y el NEXUS técnico (Multiverso F5): requisito de nivel, cruce Ermita→Nexus→Ermita, velo de transición, carga/descarga de la dimensión, guardado dentro del Nexus y tablón global.
-# Uso: node build.js && python3 tools/prueba_portales.py   Última línea: «OK» o «FALLA: n». Capturas: docs/portales_v2356_*_390x844.png
+# Uso: node build.js && python3 tools/prueba_portales.py   Última línea: «OK» o «FALLA: n». Capturas: docs/portales_v2372_*_390x844.png
 import os
 from playwright.sync_api import sync_playwright
 raiz = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); html = os.path.join(raiz, 'dist', 'criaturas.html'); err = []; fallos = []
 def ok(c, m):
     print(('  ok  ' if c else ' FALLO ') + m)
     if not c: fallos.append(m)
-def foto(pg, n): pg.screenshot(path=os.path.join(raiz, 'docs', 'portales_v2356_%s_390x844.png' % n))
+def foto(pg, n): pg.screenshot(path=os.path.join(raiz, 'docs', 'portales_v2372_%s_390x844.png' % n))
 with sync_playwright() as p:
     b = p.chromium.launch(); ctx = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, is_mobile=True, has_touch=True); pg = ctx.new_page()
     pg.on('pageerror', lambda e: err.append(str(e)))

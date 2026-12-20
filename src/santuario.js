@@ -543,6 +543,20 @@
     },
     soltar(est, id) { const j = est.jugadores[id]; if (j) VIS.delete(j); },   // se pierde la conexión: la representación se descarta (y quien visita vuelve a su Santuario)
     hay(est, id) { const j = est.jugadores[id]; return !!j && !!j.remoto && VIS.has(j); },
+    // v2.372: lo que ve el panel de Sela. SOLO LEE: el estado de la visita con el otro jugador y, si ya llegó su resumen, lo que declara de su Santuario (información declarada, solo para mostrar).
+    // → { a, nom, estado: 'ok' | 'sin_conexion' | 'esperando' | 'sin_santuario' | 'ocupado' | 'lejos' | 'nadie', texto, resumen? }
+    estado(est, j) {
+      const a = j ? Object.keys(est.jugadores).find((k) => k !== j.id) : null, d = a ? est.jugadores[a] : null; if (!d) return { a: null, nom: '', estado: 'nadie', texto: 'No hay nadie más en esta partida' };
+      const nom = cap(a), v = d.remoto ? VIS.get(d) : null, base = { a, nom };
+      if (!d.remoto) return Object.assign(base, { estado: 'sin_conexion', texto: nom + ' no está conectado contigo' });
+      if (!v) return Object.assign(base, { estado: 'esperando', texto: 'Esperando el Santuario de ' + nom });
+      if (!v.r) return Object.assign(base, { estado: 'sin_santuario', texto: nom + ' todavía no tiene Santuario' });
+      const r = v.r, nv = NIV[r.n] || NIV[0], cuenta = (x) => (Array.isArray(x) ? x.filter((q) => q !== null && q !== undefined && q !== '' && q !== 0).length : 0);
+      const resumen = { nombre: r.nom ? r.nom : 'Santuario de ' + nom, nivel: nv.nombre, residentes: Object.keys(r.res || {}).length, habitats: cuenta(r.hab), instalaciones: cuenta(r.ins), piezas: cuenta(r.dec) };
+      if (est.combate) return Object.assign(base, { estado: 'ocupado', texto: 'No puedes visitar durante un combate', resumen });
+      if (j.mapa !== UMBRAL) return Object.assign(base, { estado: 'lejos', texto: 'Las visitas empiezan en el Umbral', resumen });
+      return Object.assign(base, { estado: 'ok', texto: 'Listo para visitar', resumen });
+    },
   };
   function volver(est, j, texto) {   // salir de una visita: de vuelta a TU hogar (o al Umbral si aún no tienes)
     const r = rec(est, j.id, false);

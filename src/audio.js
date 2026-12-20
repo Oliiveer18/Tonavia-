@@ -28,7 +28,8 @@
   const BEATS = 16;
   // Efectos: [nota MIDI, duración s] seguidos. Suenan encima de la música.
   const SFX = { curar: { onda: 'sine', vol: 0.15, n: [[72, 0.09], [76, 0.09], [79, 0.09], [84, 0.1], [88, 0.26]] }, pique: { onda: 'triangle', vol: 0.16, n: [[88, 0.06], [84, 0.06], [88, 0.1]] }, captura: { onda: 'square', vol: 0.1, n: [[72, 0.07], [76, 0.07], [79, 0.07], [84, 0.16]] }, lanzar: { onda: 'sine', vol: 0.09, n: [[84, 0.05], [72, 0.1]] }, hablar: { onda: 'square', vol: 0.12, n: [[76, 0.07], [79, 0.1]] }, evolucionar: { onda: 'triangle', vol: 0.22, n: [[60, 0.1], [64, 0.1], [67, 0.1], [72, 0.1], [76, 0.3]] },
-    puerta: { onda: 'triangle', vol: 0.2, n: [[72, 0.08], [67, 0.08], [60, 0.18]] }, cambiar: { onda: 'square', vol: 0.1, n: [[67, 0.06], [72, 0.09]] }, ui: { onda: 'square', vol: 0.08, n: [[79, 0.05]] } };
+    puerta: { onda: 'triangle', vol: 0.2, n: [[72, 0.08], [67, 0.08], [60, 0.18]] }, cambiar: { onda: 'square', vol: 0.1, n: [[67, 0.06], [72, 0.09]] }, ui: { onda: 'square', vol: 0.08, n: [[79, 0.05]] },
+    portal: { onda: 'sine', vol: 0.18, n: [[55, 0.1], [62, 0.1], [67, 0.1], [74, 0.1], [79, 0.1], [86, 0.12], [91, 0.3]] }, portal_cerca: { onda: 'sine', vol: 0.07, n: [[84, 0.07], [91, 0.07], [96, 0.22]] } };   // v2.372: viaje entre dimensiones y portal que despierta
 
   // ── PARTE PURA ──
   const hz = (midi) => 440 * Math.pow(2, (midi - 69) / 12);

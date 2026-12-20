@@ -100,8 +100,15 @@
     '#santu p.v{margin:4px 0 8px;font-size:13px;opacity:.75}' +
     '.sa-a{margin:6px 0 4px;padding:10px;background:#2c2a1c;border:3px solid var(--tinta,#2a1b30)}.sa-a b{display:block;font-size:15px}.sa-a small{display:block;font-size:12px;opacity:.85;margin:2px 0 8px}.sa-a button,.sa-h button{min-height:40px;padding:0 12px;border:3px solid var(--tinta,#2a1b30);background:var(--oro,#f7d54a);color:var(--tinta,#2a1b30);font-size:14px}.sa-a button:disabled,.sa-h button:disabled{opacity:.45}' +
     '.sa-h{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.sa-h button.s{background:#3b2330;color:var(--ink,#fff9ee)}#santu h2 button{margin-left:8px;min-height:32px;padding:0 10px;border:2px solid var(--tinta,#2a1b30);background:#3b2330;color:var(--ink,#fff9ee);font-size:12px}';
+  const CSS_V = '.sv-c{margin:10px 0 12px;padding:14px;background:linear-gradient(180deg,#27382d,#1d2b23);border:3px solid var(--tinta,#2a1b30);box-shadow:0 4px 0 rgba(0,0,0,.4);animation:sv-in .28s ease-out both}.sv-c.m{background:#222a26}' +
+    '@keyframes sv-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}@media (prefers-reduced-motion:reduce){.sv-c{animation:none}}' +
+    '.sv-h{display:flex;align-items:center;gap:12px}.sv-av{flex:none;width:48px;height:48px;display:flex;align-items:center;justify-content:center;border:3px solid var(--tinta,#2a1b30);font-size:22px;font-weight:bold;color:#fff9ee;text-shadow:0 2px 0 rgba(0,0,0,.4)}' +
+    '.sv-h b{display:block;font-size:17px}.sv-st{display:inline-flex;align-items:center;gap:6px;margin-top:3px;font-size:12px;opacity:.95}.sv-st i{width:9px;height:9px;border-radius:50%;display:inline-block;background:var(--c,#888);box-shadow:0 0 0 2px rgba(0,0,0,.35)}.sv-st.ok i{animation:sv-p 1.6s ease-in-out infinite}@keyframes sv-p{50%{box-shadow:0 0 0 5px rgba(111,208,140,.0),0 0 8px var(--c)}}' +
+    '.sv-r{margin:12px 0 4px;padding:10px 12px;background:rgba(0,0,0,.22);border:2px solid rgba(0,0,0,.35)}.sv-r em{display:block;font-style:normal;font-size:16px;margin-bottom:6px}.sv-r div{display:flex;flex-wrap:wrap;gap:6px}.sv-r span{font-size:12px;padding:3px 8px;background:#3a4a3f;border:2px solid var(--tinta,#2a1b30)}' +
+    '.sv-go{width:100%;min-height:50px;margin-top:10px;border:3px solid var(--tinta,#2a1b30);background:var(--oro,#f7d54a);color:var(--tinta,#2a1b30);font-size:16px;letter-spacing:.03em;box-shadow:0 4px 0 rgba(0,0,0,.4)}.sv-go:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.4)}.sv-go:disabled{background:#4a4f4c;color:#a9aea9;box-shadow:none;opacity:.8}' +
+    '.sv-n{margin:8px 0 0;font-size:13px;opacity:.85;line-height:1.35}.sv-pie{margin:14px 2px 0;font-size:12px;opacity:.7;line-height:1.4}';
   function raiz() {
-    if (P.raiz) return P.raiz; const st = el('style'); st.textContent = CSS; d.head.appendChild(st);
+    if (P.raiz) return P.raiz; const st = el('style'); st.textContent = CSS + CSS_V; d.head.appendChild(st);
     const r = el('div'); r.id = 'santu'; r.hidden = true; r.setAttribute('role', 'dialog'); r.setAttribute('aria-label', 'Residentes del Santuario');
     const h = el('header'), t = el('div'); t.appendChild(el('h1', null, 'SANTUARIO')); t.appendChild(el('span', 'sub', '')); h.appendChild(t);
     const x = el('button', 'x', '✕'); x.setAttribute('aria-label', 'Cerrar'); x.addEventListener('click', cerrar); h.appendChild(x); r.appendChild(h);
@@ -153,11 +160,34 @@
     v.caja.forEach((f) => l.appendChild(tarjeta(f, [['Acoger', '', () => pedir({ t: 'santuario.acoger', id: f.id }), lleno]])));
   }
   function leer(est, j, lec, alCerrar) {   // B5: el libro y la vitrina de la cabaña. Solo lectura: el motor ya trae el texto (G.santuario.lectura); aquí solo se pinta
-    const r = raiz(), l = r.querySelector('#santu-l'); P.est = est; P.j = j; P.api = null; P.alCerrar = alCerrar || null; r.querySelector('h1').textContent = lec.titulo.toUpperCase(); r.querySelector('.sub').textContent = lec.sub; l.textContent = '';
+    P.modo = ''; const r = raiz(), l = r.querySelector('#santu-l'); P.est = est; P.j = j; P.api = null; P.alCerrar = alCerrar || null; r.querySelector('h1').textContent = lec.titulo.toUpperCase(); r.querySelector('.sub').textContent = lec.sub; l.textContent = '';
     lec.secciones.forEach((q) => { const t = el('h2'); t.appendChild(d.createTextNode(q.h)); l.appendChild(t); q.filas.forEach((f) => { const a = el('div', 'sa-a'); a.appendChild(el('b', null, f.x)); if (f.e === 'ok') a.appendChild(el('small', null, 'Hecho')); else if (f.e === 'falta') a.appendChild(el('small', null, 'Aún no')); l.appendChild(a); }); });
     l.scrollTop = 0; r.hidden = false; return true;
   }
-  function abrir(est, j, opc) { raiz().querySelector('h1').textContent = 'SANTUARIO'; eligiendo = -1; derribando = -1; decorando = false; hueco = -1; P.est = est; P.j = j; P.api = opc.api; P.alCerrar = opc.alCerrar || null; pintarPanel(); raiz().hidden = false; return true; }
-  function cerrar() { if (!P.raiz || P.raiz.hidden) return; P.raiz.hidden = true; P.raiz.querySelector('h1').textContent = 'SANTUARIO'; const f = P.alCerrar; P.alCerrar = null; if (f) f(); }
-  G.santuarioUI = { pintar, abrir, leer, cerrar, abierto: () => !!(P.raiz && !P.raiz.hidden), personajes };
+  function abrir(est, j, opc) { P.modo = ''; raiz().querySelector('h1').textContent = 'SANTUARIO'; eligiendo = -1; derribando = -1; decorando = false; hueco = -1; P.est = est; P.j = j; P.api = opc.api; P.alCerrar = opc.alCerrar || null; pintarPanel(); raiz().hidden = false; return true; }
+  // v2.372: panel de VISITAS de la guardiana Sela: tarjeta del otro jugador (estado de la conexión, resumen de su Santuario y botón con el motivo si no se puede) y la del tuyo. Solo LEE (G.santuario.visita.estado) y pide la visita por `api.visitar(a)`.
+  const AV = { oli: '#4f7fc4', lali: '#c4609a' }, ESTADOS = { ok: ['#6fd08c', 'Conectado y listo'], esperando: ['#f7c948', 'Conectando con su Santuario'], sin_conexion: ['#8d8aa0', 'Sin conexión'], sin_santuario: ['#8d8aa0', 'Aún sin Santuario'], ocupado: ['#e08a5a', 'En combate'], lejos: ['#f7c948', 'Ve al Umbral'], nadie: ['#8d8aa0', 'Sin otro jugador'] };
+  const MOTIVO = { sin_conexion: 'Conectad los dos móviles para poder visitaros.', esperando: 'Recibiendo su Santuario, un momento.', sin_santuario: 'Cuando tenga su Santuario podrás visitarlo.', nadie: 'Esta partida solo tiene un jugador.' };
+  let tVis = 0;
+  function pintarVisita() {
+    const r = raiz(), l = r.querySelector('#santu-l'), e = S.visita.estado(P.est, P.j), v = S.vista(P.est, P.j), y = l.scrollTop; l.textContent = '';
+    r.querySelector('.sub').textContent = 'Santuario Universal · Umbral';
+    const c = el('div', 'sv-c'), h = el('div', 'sv-h'), av = el('div', 'sv-av', e.nom ? e.nom.charAt(0) : '?'); av.style.background = AV[e.a] || '#6a6788'; h.appendChild(av);
+    const t = el('div'); t.appendChild(el('b', null, e.nom ? 'Santuario de ' + e.nom : 'Otro Santuario')); const q = ESTADOS[e.estado] || ESTADOS.nadie, st = el('span', 'sv-st' + (e.estado === 'ok' ? ' ok' : '')), pt = el('i'); pt.style.setProperty('--c', q[0]); st.appendChild(pt); st.appendChild(d.createTextNode(q[1])); t.appendChild(st); h.appendChild(t); c.appendChild(h);
+    if (e.resumen) { const m = el('div', 'sv-r'); m.appendChild(el('em', null, e.resumen.nombre)); const f = el('div'); [e.resumen.nivel, e.resumen.residentes + (e.resumen.residentes === 1 ? ' criatura' : ' criaturas'), e.resumen.habitats + (e.resumen.habitats === 1 ? ' hábitat' : ' hábitats'), e.resumen.instalaciones ? e.resumen.instalaciones + (e.resumen.instalaciones === 1 ? ' instalación' : ' instalaciones') : '', e.resumen.piezas ? e.resumen.piezas + (e.resumen.piezas === 1 ? ' pieza de decoración' : ' piezas de decoración') : ''].filter(Boolean).forEach((x) => f.appendChild(el('span', null, x))); m.appendChild(f); c.appendChild(m); }
+    const go = el('button', 'sv-go', e.nom ? 'Visitar el Santuario de ' + e.nom : 'Visitar'); go.disabled = e.estado !== 'ok'; go.addEventListener('click', () => { if (go.disabled || !P.api || !P.api.visitar) return; const a = e.a; P.alCerrar = null; cerrar(); P.api.visitar(a); }); c.appendChild(go);
+    if (e.estado !== 'ok') c.appendChild(el('p', 'sv-n', MOTIVO[e.estado] || e.texto));
+    l.appendChild(c);
+    const m2 = el('div', 'sv-c m'), h2 = el('div', 'sv-h'), av2 = el('div', 'sv-av', (P.j.id || '?').charAt(0).toUpperCase()); av2.style.background = AV[P.j.id] || '#6a6788'; h2.appendChild(av2);
+    const t2 = el('div'); t2.appendChild(el('b', null, 'Tu Santuario')); t2.appendChild(el('small', null, (v.nom ? v.nom + ' · ' : '') + v.nombre + ' · ' + v.total + ' de ' + v.max + ' criaturas')); h2.appendChild(t2); m2.appendChild(h2);
+    m2.appendChild(el('p', 'sv-n', 'Para ir a tu claro, cruza la puerta del norte.')); l.appendChild(m2);
+    l.appendChild(el('p', 'sv-pie', 'Visitar es solo mirar: no se toca nada, no se gana nada y, al salir, vuelves a tu claro.')); l.scrollTop = y;
+  }
+  function visita(est, j, opc) {
+    const r = raiz(); r.querySelector('h1').textContent = 'VISITAS'; P.est = est; P.j = j; P.api = opc.api; P.alCerrar = opc.alCerrar || null; P.modo = 'visita'; pintarVisita(); r.hidden = false;
+    if (tVis) root.clearInterval(tVis); tVis = root.setInterval(() => { if (P.raiz && !P.raiz.hidden && P.modo === 'visita') pintarVisita(); else { root.clearInterval(tVis); tVis = 0; } }, 600);   // el estado de la conexión puede cambiar con el panel abierto
+    return true;
+  }
+  function cerrar() { if (!P.raiz || P.raiz.hidden) return; if (tVis) { root.clearInterval(tVis); tVis = 0; } P.modo = ''; P.raiz.hidden = true; P.raiz.querySelector('h1').textContent = 'SANTUARIO'; const f = P.alCerrar; P.alCerrar = null; if (f) f(); }
+  G.santuarioUI = { pintar, abrir, leer, visita, cerrar, abierto: () => !!(P.raiz && !P.raiz.hidden), personajes };
 })(typeof window !== 'undefined' ? window : globalThis);

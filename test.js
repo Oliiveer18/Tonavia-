@@ -3475,8 +3475,21 @@ J.S.x = 4 * 16; J.S.y = 12 * 16; J.creatures.forEach((c) => { c.x = 16 * 16; c.y
     ok(UI.portales(mer).length === 1 && UI.portales(alb).length === 0 && UI.portales(null).length === 0, 'F5 la interfaz reconoce los portales de un mapa (Albanota ninguno)');
     UI.pintar(ctx, alb, cam, 768, 576, 3, null); ok(llamadas.length === 0, 'F5 un mapa sin portales no dibuja NADA (el dibujo de Albanota y las huellas no cambian)');
     const j1 = nuevo().jugadores.oli, j5 = nuevo().jugadores.oli; alNivel(j5, 5);
-    const col = (j) => { llamadas.length = 0; UI.pintar(ctx, mer, cam, 176, 160, 1.7, j); return J(llamadas.filter((c) => c[0] === 'set:strokeStyle')); };
-    const c1 = col(j1), c5 = col(j5); ok(llamadas.length > 5 && c1 !== c5 && /rgba\(185,162,255/.test(c5), 'F5 el portal se ve del color de sus datos y distinto (apagado) mientras no cumples el requisito');
+    const col = (j) => { UI.reiniciar(); llamadas.length = 0; UI.pintar(ctx, mer, cam, 176, 160, 1.7, j); return llamadas.filter((c) => c[0] === 'fillRect').length; };   // v2.372: abierto = más chispas y luz que cerrado
+    const c1 = col(j1), c5 = col(j5); ok(c1 > 0 && c5 > c1, 'F5 el portal brilla más (luz y chispas) abierto que cerrado mientras no cumples el requisito');
+    { const pm = mer.puertas.find((p) => p.portal), n = (j) => { UI.reiniciar(); llamadas.length = 0; UI.arco(ctx, mer, pm, cam, 1.7, j, null, 176, 160); return llamadas.filter((c) => c[0] === 'fillRect').length; };
+      ok(n(j1) > 300 && n(j5) > 300, 'F5 v2.372 el portal es un arco de piedra con runas y remolino (cientos de píxeles) tanto cerrado como abierto');
+      UI.reiniciar(); llamadas.length = 0; UI.arco(ctx, mer, pm, { x: 5000, y: 5000 }, 1, j5, null, 176, 160); ok(llamadas.length === 0, 'F5 v2.372 un arco fuera de pantalla no se dibuja');
+      const jj = nuevo().jugadores.oli, textos = [], dp = G.drawPixelText; jj.mapa = 'ermita'; G.drawPixelText = (c, t) => { textos.push(t); };
+      const cartel = (jx, jy, clk) => { jj.x = jx; jj.y = jy; textos.length = 0; UI.etiqueta(ctx, mer, cam, 3, 3, 390, 700, clk, jj, null); return textos.slice(); };
+      UI.reiniciar(); cartel(8 * 16 + 8, 4 * 16 + 14, 1); ok(cartel(8 * 16 + 8, 4 * 16 + 14, 1.5).length === 0, 'F5 v2.372 al llegar junto a un portal NO salta su cartel hasta alejarte una vez');
+      UI.reiniciar(); cartel(8 * 16 + 8, 12 * 16, 1); let tx = []; for (let k = 0; k < 6; k++) tx = cartel(8 * 16 + 8, 4 * 16 + 14, 1.1 + k * 0.1);
+      ok(tx.indexOf('Portal del Cruce') >= 0 && tx.some((q) => /^Cerrado/.test(q)) && tx.join(' ').indexOf('(') < 0, 'F5 v2.372 al acercarte a un portal cerrado el cartel dice su nombre y que está cerrado, con lo que falta (sin caracteres que la fuente no tiene)');
+      UI.reiniciar(); cartel(8 * 16 + 8, 12 * 16, 1); jj.xpE = G.entrenador.xpPara(5); for (let k = 0; k < 6; k++) tx = cartel(8 * 16 + 8, 4 * 16 + 14, 1.1 + k * 0.1);
+      ok(tx.indexOf('Portal del Cruce') >= 0 && tx.indexOf('Pisa el arco para viajar') >= 0 && !tx.some((q) => /^Cerrado/.test(q)), 'F5 v2.372 con el requisito cumplido el cartel invita a pisar el arco');
+      UI.pintar(ctx, mer, cam, 176, 160, 2, jj); UI.pintar(ctx, mer, cam, 176, 160, 2.1, jj);
+      ok(UI.suena() === 'portal_cerca' && UI.suena() === null, 'F5 v2.372 al acercarte a un portal abierto suena una vez y solo una');
+      G.drawPixelText = dp; UI.reiniciar(); }
     llamadas.length = 0; UI.pintar(ctx, mer, { x: 5000, y: 5000 }, 176, 160, 1, null); ok(llamadas.length === 0, 'F5 un portal fuera de pantalla no se dibuja');
     llamadas.length = 0; UI.pintar(ctx, mer, cam, 176, 160, 1, j5); const t1 = J(llamadas); llamadas.length = 0; UI.pintar(ctx, mer, cam, 176, 160, 1, j5); ok(t1 === J(llamadas), 'F5 el dibujo del portal es determinista (mismo reloj, mismo resultado)');
     UI.reiniciar(); ok(UI.entrar('albanota', 'albanota', 0) === false && UI.entrar('albanota', 'tienda', 0) === false && UI.enCurso(0.1) === false && UI.entrar('', 'ermita', 0) === false && UI.entrar('ermita', null, 0) === false, 'F5 cambiar de mapa dentro de la misma dimensión no activa la transición');
