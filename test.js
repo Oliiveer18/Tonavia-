@@ -4133,4 +4133,42 @@ const alNivelF6 = (j, n) => { j.xpE = G.entrenador.xpPara(n); };
   nueva(); ok(P.borrar('p1') === false, 'Partidas: no se puede borrar la única partida');
   nueva(); for (let i = 0; i < P.MAX - 1; i++) P.crear('x', 'normal'); ok(P.lista().length === P.MAX && P.crear('y', 'normal').ok === false, 'Partidas: máximo ' + P.MAX);
   nueva(); G.guardado.fijarRanura(''); global.localStorage = antesLS; }
-console.log(fallos ? fallos + ' fallo(s)' : 'Todo en orden (' + 132 + ' grupos de comprobaciones)'); process.exit(fallos ? 1 : 0);
+// ── v2.373 · GUÍA DEL JUGADOR: cómo llegar a cada meta (datos/guia.json + src/guia.js + src/guia_ui.js) ──
+{ const fs = require('fs'), path = require('path'), GU = G.guia, M = G.mundo, nuevo = () => { const e = G.motor.crear(21); e.sinAparicion = true; return e; };
+  const dato = JSON.parse(fs.readFileSync(path.join(__dirname, 'datos', 'guia.json'), 'utf8')), ids = dato.metas.map((m) => m.id);
+  const en = (e, mapa) => { const j = e.jugadores.oli; j.mapa = mapa; return j; };
+  ok(!!GU && GU.METAS.length === 4 && ids.length === new Set(ids).size, 'Guía: cuatro metas con id único (El Cruce, Santuario, Carbuna, Profundidades)');
+  // datos coherentes: antes existe, cada «ir» apunta a una puerta REAL de su mapa y cada «nivel» con `portal` coincide con el requisito real del portal
+  { let malos = []; dato.metas.forEach((m) => { (m.antes || []).forEach((a) => { if (ids.indexOf(a) < 0) malos.push(m.id + ': antes ' + a); });
+      (m.pasos || []).forEach((p) => { if (p.t === 'ir') { const mp = M.mapa(p.mapa); if (!mp || !mp.puertas.some((q) => q.id === p.puerta)) malos.push(m.id + ': puerta ' + p.mapa + ':' + p.puerta); if (!p.lugar || !p.texto || !p.como) malos.push(m.id + ': paso sin texto'); }
+        else if (p.t === 'nivel') { if (!p.texto || !p.como) malos.push(m.id + ': nivel sin texto'); if (p.portal) { const [mm, pid] = p.portal.split(':'), q = (M.mapa(mm).puertas.find((x) => x.id === pid) || {}).portal, rq = q && (q.requisitos || []).find((r) => r.t === 'nivelEntrenador'); if (!rq || rq.n !== p.n) malos.push(m.id + ': nivel ' + p.n + ' no coincide con ' + p.portal); } }
+        else malos.push(m.id + ': tipo ' + p.t); }); });
+    M.descargar('nexus'); M.descargar('santuario'); ok(malos.length === 0, 'Guía: los datos coinciden con los mapas y portales reales (' + malos.join('; ') + ')'); }
+  // El Cruce: lo primero es el nivel, luego la Ermita, luego el portal
+  { const e = nuevo(), j = en(e, 'albanota'), o = () => GU.objetivo(e, j);
+    ok(o().id === 'nexus' && o().paso.t === 'nivel' && o().paso.n === 5 && /Nivel 1 de 5/.test(o().detalle) && o().barra === 0, 'Guía: una partida nueva empieza por «Sube a nivel 5» y dice cuánto falta');
+    j.xpE = G.entrenador.xpPara(3); ok(o().barra > 0.3 && o().barra < 1 && /Nivel 3 de 5, te faltan/.test(o().detalle), 'Guía: con nivel 3 la barra avanza y el texto cuenta lo que falta');
+    j.xpE = G.entrenador.xpPara(5); ok(o().paso.t === 'ir' && o().paso.puerta === 'ermita', 'Guía: con nivel 5 en Albanota toca entrar en la Ermita');
+    ok(GU.puerta(M.mapa('albanota'), o().paso).id === 'ermita' && GU.puerta(M.mapa('ermita'), o().paso) === null, 'Guía: sabe qué puerta señalar y solo en su mapa');
+    en(e, 'ermita'); ok(o().paso.puerta === 'portal_nexus' && GU.puerta(M.mapa('ermita'), o().paso).portal, 'Guía: dentro de la Ermita toca el Portal del Cruce');
+    en(e, 'centro_pc'); ok(o().paso.t === 'volver' && /Vuelve a Albanota/.test(o().paso.texto), 'Guía: perdido en otro edificio, te dice a dónde volver');
+    j.xpE = 0; ok(o().paso.t === 'nivel' && o().paso.n === 5, 'Guía: sin nivel suficiente manda el nivel antes que el viaje, esté donde esté'); }
+  // lograr El Cruce: la orden recuerda dónde has estado y la meta pasa a conseguida
+  { const e = nuevo(), j = en(e, 'albanota'); j.xpE = G.entrenador.xpPara(8); ok(GU.estado(e, j).metas[0].hecha === false, 'Guía: El Cruce empieza sin conseguir');
+    G.motor.aplicar(e, { j: 'oli', t: 'colocar', mapa: 'nexus/plaza_cruce', ancla: 'entrada' }); G.motor.aplicar(e, { j: 'oli', t: 'guia.visto' }); G.motor.aplicar(e, { j: 'oli', t: 'colocar', mapa: 'albanota', ancla: 'inicio' });
+    M.descargar('nexus'); const s = GU.estado(e, j); ok(s.metas[0].hecha && s.metas[0].pasos.every((p) => p.hecho) && G.marcas.tiene(e, j, 'tonavia', 'guia.dim_nexus'), 'Guía: haber estado en El Cruce se recuerda (marca guardable) aunque te vayas');
+    ok(s.sigue === 'santuario' && GU.objetivo(e, j).paso.puerta === 'ermita' && s.metas[1].pasos[0].hecho && s.metas[1].pasos[3].t === 'nivel' && s.metas[1].pasos[3].n === 8 && s.metas[1].pasos[3].hecho, 'Guía: con El Cruce hecho y nivel 8, la meta pasa a ser el Santuario y toca volver a cruzar la Ermita (el camino es el mismo)');
+    ok(JSON.stringify(G.guardado.serializar(e)).indexOf('guia.dim_nexus') > 0, 'Guía: la marca viaja en el guardado'); }
+  // elegir qué meta seguir; orden validada
+  { const e = nuevo(), j = en(e, 'albanota'); ok(GU.estado(e, j).sigue === 'nexus', 'Guía: por defecto sigues la primera meta sin conseguir');
+    ok(G.motor.aplicar(e, { j: 'oli', t: 'guia.seguir', meta: 'carbuna' }) !== false && GU.estado(e, j).sigue === 'carbuna' && GU.objetivo(e, j).paso.puerta === 'carbuna_prov_18', 'Guía: «Seguir esta meta» cambia el objetivo (orden guia.seguir)');
+    const antes = JSON.stringify(e.marcas); G.motor.aplicar(e, { j: 'oli', t: 'guia.seguir', meta: 'no_existe' }); ok(JSON.stringify(e.marcas) === antes, 'Guía: una meta inventada se rechaza sin tocar nada');
+    j.prof = { record: 2 }; ok(GU.estado(e, j).metas[3].hecha && GU.estado(e, j).sigue !== 'profundidades', 'Guía: el récord de Profundidades da la meta por conseguida'); }
+  // dibujo: cartel y flecha solo si hay objetivo, y con textos que la fuente de píxeles tiene
+  { const llamadas = [], textos = [], ctx = new Proxy({}, { get(_, k) { return (...a) => { llamadas.push(String(k)); }; }, set() { return true; } }), dp = G.drawPixelText; G.drawPixelText = (c, t) => { textos.push(t); };
+    const e = nuevo(), j = en(e, 'albanota'), U = G.guiaUI; U.pintar(ctx, M.mapa('albanota'), { x: 0, y: 0 }, 3, 3, 780, 1300, 1, e, j);
+    ok(textos.some((t) => /^OBJETIVO/.test(t)) && textos.some((t) => /nivel 5/.test(t)) && llamadas.length >= 1, 'Guía: el cartel de objetivo se pinta con lo que toca hacer');
+    ok(textos.every((t) => G.pixelTextMissing(t).length === 0), 'Guía: todos los textos del cartel existen en la fuente de píxeles (' + textos.join(' | ') + ')');
+    textos.length = 0; e.combate = {}; U.pintar(ctx, M.mapa('albanota'), { x: 0, y: 0 }, 3, 3, 780, 1300, 1, e, j); ok(textos.length === 0, 'Guía: en combate no se pinta nada'); delete e.combate; G.drawPixelText = dp; }
+  const fuente = fs.readFileSync(path.join(__dirname, 'src', 'guia.js'), 'utf8'); ok(!/Math\.random|Date\.now|document\.|localStorage|setTimeout/.test(fuente), 'Guía: guia.js es puro (sin azar, relojes, DOM ni almacenamiento)'); }
+console.log(fallos ? fallos + ' fallo(s)' : 'Todo en orden (' + 133 + ' grupos de comprobaciones)'); process.exit(fallos ? 1 : 0);

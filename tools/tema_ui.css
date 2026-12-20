@@ -13,11 +13,11 @@
   #menu button:active, .lnk:active, #macc button:active, #gal-pag button:active, [data-act]:active, [data-pesca]:active { transform: translateY(2px); box-shadow: none; }
   #gal-pag button:disabled { opacity: .45; }
   /* marcos pequeños: botones secundarios, fichas y campos */
-  #gbtn, #sbtn, #mbtn, #abtn, #pbtn, #qbtn, #bbtn, #hbtn, #zbtn, #cbtn, #hcam button, .x, #gal-close, #gal-clear, #pad button { background: none; border: 4px solid transparent; border-image: var(--m-sec) 2 fill / 4px stretch; border-radius: 0; color: var(--crema); text-shadow: 0 2px 0 var(--tinta); box-shadow: 0 3px 0 rgba(0, 0, 0, .35); image-rendering: pixelated; opacity: 1; }
+  #gbtn, #sbtn, #mbtn, #abtn, #pbtn, #qbtn, #rbtn, #bbtn, #hbtn, #zbtn, #cbtn, #hcam button, .x, #gal-close, #gal-clear, #pad button { background: none; border: 4px solid transparent; border-image: var(--m-sec) 2 fill / 4px stretch; border-radius: 0; color: var(--crema); text-shadow: 0 2px 0 var(--tinta); box-shadow: 0 3px 0 rgba(0, 0, 0, .35); image-rendering: pixelated; opacity: 1; }
   #pad button { border-image-source: var(--m-pad); }
   #ebtn, #mrot { background: none; border: 4px solid transparent; border-image: var(--m-orop) 2 fill / 4px stretch; border-radius: 0; color: #3a2008; text-shadow: 0 1px 0 #fff0a0; box-shadow: 0 3px 0 rgba(0, 0, 0, .35); image-rendering: pixelated; }
   #pad [data-act], #pad [data-pesca] { background: none; border: 6px solid transparent; border-image: var(--m-oro) 3 fill / 6px stretch; color: #3a2008; text-shadow: 0 1px 0 #fff0a0; } #pad [data-act] .ic, #pad [data-pesca] .ic { filter: brightness(.28) sepia(.6); }
-  #gbtn:active, #sbtn:active, #mbtn:active, #abtn:active, #pbtn:active, #qbtn:active, #bbtn:active, #hbtn:active, #zbtn:active, #cbtn:active, #hcam button:active, .x:active, #gal-close:active, #gal-clear:active, #pad button:active, #ebtn:active { transform: translateY(2px); box-shadow: none; background: none; filter: brightness(1.18); }
+  #gbtn:active, #sbtn:active, #mbtn:active, #abtn:active, #pbtn:active, #qbtn:active, #rbtn:active, #bbtn:active, #hbtn:active, #zbtn:active, #cbtn:active, #hcam button:active, .x:active, #gal-close:active, #gal-clear:active, #pad button:active, #ebtn:active { transform: translateY(2px); box-shadow: none; background: none; filter: brightness(1.18); }
   #gal-q, #mtexto { background: none; border: 4px solid transparent; border-image: var(--m-hueco) 2 fill / 4px stretch; border-radius: 0; color: var(--crema); image-rendering: pixelated; }
   #gal-pag, #gal-bar { background: transparent; }
   #menu h1, .dh h2, #mbox h2, #mbox h1, #gal h1, #peces h1, #mapa h1 { letter-spacing: .06em; text-shadow: 0 3px 0 var(--tinta); color: var(--crema); }

@@ -1,0 +1,46 @@
+{
+ "_nota": "GUÍA DEL JUGADOR (v2.373): cada META dice cómo llegar a algo del juego, paso a paso. Se añade una meta SOLO con datos (docs/GUIA_METAS.md). Pasos: «nivel» (n = nivel de entrenador; «portal» = puerta con ese requisito, «mapa:puerta»; un test comprueba que el dato coincide con el mapa) e «ir» (mapa = donde estás, puerta = id de la puerta de ese mapa que hay que cruzar, lugar = nombre del mapa para el jugador). logro: dim (haber estado en una dimensión), mapa (haber estado en un mapa), santuario (tener hogar), prof (récord de Profundidades).",
+ "v": 1,
+ "metas": [
+  {
+   "id": "nexus", "nombre": "El Cruce", "icono": "eco",
+   "para": "Una plaza entre dimensiones: desde allí se viaja a otros mundos y hay un tablón de intercambios.",
+   "logro": { "t": "dim", "dim": "nexus" },
+   "despues": "Ya conoces El Cruce. Desde su plaza salen los portales a otros mundos.",
+   "pasos": [
+    { "t": "nivel", "n": 5, "portal": "ermita:portal_nexus", "texto": "Sube a nivel 5 de entrenador", "como": "Ganar combates, capturar criaturas nuevas y pescar dan experiencia de entrenador." },
+    { "t": "ir", "mapa": "albanota", "lugar": "Albanota", "puerta": "ermita", "texto": "Entra en la Ermita del Primer Eco", "como": "Es el edificio del extremo noreste de Albanota." },
+    { "t": "ir", "mapa": "ermita", "lugar": "la Ermita", "puerta": "portal_nexus", "texto": "Cruza el Portal del Cruce", "como": "Está en la pared del fondo de la sala." }
+   ]
+  },
+  {
+   "id": "santuario", "nombre": "Santuario Universal", "icono": "hoja", "antes": ["nexus"],
+   "para": "Tu propio claro, donde viven las criaturas de tu caja, de cualquier dimensión.",
+   "logro": { "t": "santuario" },
+   "despues": "Ya tienes tu Santuario. Habla con Brezo para acoger criaturas. Para visitar el de otro jugador, conectad los dos móviles y habla con Sela en el Umbral.",
+   "pasos": [
+    { "t": "nivel", "n": 8, "portal": "nexus/plaza_cruce:portal_santuario", "texto": "Sube a nivel 8 de entrenador", "como": "Sigue ganando combates, capturando y pescando: cada nivel necesita algo más de experiencia." },
+    { "t": "ir", "mapa": "nexus/plaza_cruce", "lugar": "El Cruce", "puerta": "portal_santuario", "texto": "Cruza el Portal del Santuario", "como": "Está en el extremo norte de la plaza, junto al mar." },
+    { "t": "ir", "mapa": "santuario/umbral", "lugar": "el Umbral", "puerta": "hogar", "texto": "Cruza la puerta del norte hacia tu claro", "como": "Sela, la guardiana, te explica cómo funciona." }
+   ]
+  },
+  {
+   "id": "carbuna", "nombre": "Carbuna", "icono": "llama",
+   "para": "La región de fuego, al este: lava, brasas y un pueblo volcánico.",
+   "logro": { "t": "mapa", "mapa": "pueblo_carbuna" },
+   "despues": "Ya has estado en Carbuna.",
+   "pasos": [
+    { "t": "ir", "mapa": "albanota", "lugar": "Albanota", "puerta": "carbuna_prov_18", "texto": "Cruza el borde este de Albanota", "como": "Camina hacia el este, pasado el brasero y el cartel de Carbuna." }
+   ]
+  },
+  {
+   "id": "profundidades", "nombre": "Profundidades", "icono": "cristal",
+   "para": "Cuevas que cambian cada vez: puzles para dos jugadores, criaturas y un récord de profundidad.",
+   "logro": { "t": "prof", "n": 1 },
+   "despues": "Ya has bajado a las Profundidades. Intenta superar tu récord de piso.",
+   "pasos": [
+    { "t": "ir", "mapa": "albanota", "lugar": "Albanota", "puerta": "profundidades", "texto": "Entra en la cueva de cristal", "como": "Está al norte de Albanota, en el extremo izquierdo." }
+   ]
+  }
+ ]
+}

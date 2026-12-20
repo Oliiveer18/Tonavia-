@@ -92,6 +92,8 @@
     "src/equipo_ui.js",
     "src/tablon_ui.js",
     "src/portales_ui.js",
+    "src/guia.js",
+    "src/guia_ui.js",
     "src/navegacion_ui.js",
     "src/bolsa_ui.js",
     "src/cueva2d.js",
