@@ -1,0 +1,31 @@
+name: Validar Tonavia Online
+on:
+  push:
+    branches: [online-cloudflare]
+  pull_request:
+    branches: [main]
+    paths:
+      - 'online/**'
+      - 'src/online.js'
+      - 'src/red_peer.js'
+      - 'wrangler.jsonc'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run test:online
+      - run: npm run test:online:runtime
+      - run: npm run build:online
+      - run: npx wrangler deploy --dry-run --outdir /tmp/tonavia-online-build
+        env:
+          WRANGLER_SEND_METRICS: 'false'

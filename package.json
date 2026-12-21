@@ -1,0 +1,17 @@
+{
+  "name": "tonavia-online",
+  "private": true,
+  "scripts": {
+    "build": "node build.js",
+    "build:online": "node online/build.cjs",
+    "test": "node build.js && node test.js",
+    "test:online": "node online/test.mjs",
+    "dev:online": "npm run build:online && wrangler dev --local",
+    "deploy:online": "npm run build:online && wrangler deploy",
+    "test:online:runtime": "node online/test-runtime.mjs",
+    "test:online:browser": "npm run build:online && node online/test-browser.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "4.176.0"
+  }
+}

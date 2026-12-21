@@ -78,6 +78,7 @@
     "src/clasico2d.js",
     "src/peces_ui.js",
     "src/red_peer.js",
+    "src/online.js",
     "src/audio.js",
     "src/musica_combate.js",
     "src/ciclo.js",

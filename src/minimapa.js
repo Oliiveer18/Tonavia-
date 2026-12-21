@@ -17,7 +17,7 @@
     return out;
   }
   // Jugadores que están en este mapa, en casillas (con decimales).
-  function posiciones(est, m) { return Object.values(est.jugadores).filter((j) => j.mapa === m.id).map((j) => ({ id: j.id, tx: j.x / T, ty: j.y / T })); }
+  function posiciones(est, m) { return Object.values(est.jugadores).filter((j) => j.mapa === m.id && (!G.online || G.online.visible(j))).map((j) => ({ id: j.id, tx: j.x / T, ty: j.y / T })); }
 
   const guardado = new WeakMap(); // mapa preparado → { 'tamaño[n]': lienzo }; un mapa nuevo (por ejemplo tras «Guardar y jugar») es otro objeto y se vuelve a dibujar
   // v2.298: los lugares se dibujan con los iconos de píxel del tema (variables CSS --ic-*, una sola fuente); sin documento (node) o sin cargar aún, vale el emoji del catálogo

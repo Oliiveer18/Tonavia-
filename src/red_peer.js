@@ -12,6 +12,13 @@
   }
   function nuevoCodigo() { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let c = ''; const u = root.crypto && root.crypto.getRandomValues ? root.crypto.getRandomValues(new Uint8Array(6)) : Array.from({ length: 6 }, () => Math.floor(Math.random() * 256)); for (let i = 0; i < 6; i++) c += A[u[i] % A.length]; return c; } // capa de red, no del motor: aquí sí vale el azar del sistema
   function param(nombre) { try { return new URLSearchParams(root.location.search).get(nombre); } catch (e) { return null; } }
+  // Despacho común de los mensajes validados; también se usa en el transporte WebSocket.
+  function recibir(est, otro, m) {
+    if (m && m.k === 'prg') return G.red.progresoAplicar(est, otro, m);
+    if (m && m.k === 'san') return G.santuario && G.santuario.visita ? G.santuario.visita.recibir(est, otro, m) : false;
+    if (m && m.k && G.agentes && G.agentes.red) return G.agentes.red.recibir(est, m);
+    return G.red.aplicar(est, otro, m);
+  }
   function crear() { // una sesión de red por instancia (el juego usa G.redPeer; las pruebas crean dos)
     let R = null; // { me, est, peer, conn, estado, codigo, acc }
   function poner(estado) { if (R && R.estado !== estado) { R.estado = estado; if (R.aviso) R.aviso(redPeer.sufijo()); } }
@@ -25,7 +32,7 @@
     if (R.conn && R.conn !== conn) { try { R.conn.close(); } catch (e) { /* ya cerrada */ } }
     R.conn = conn; R.san = undefined; R.ns = 0; const otro = OTRO[R.me];
     conn.on('open', () => { poner('conectado'); if (G.agentes && G.agentes.red) G.agentes.red.conectar(R.est, R.me === 'oli' ? 'anfitrion' : 'invitado');   /* v2.325: la población de entrenadores la manda Oli (el que crea la sala) */ try { conn.send(G.red.resumen(R.est, R.me)); R.prg = null; enviarProgreso(true); } catch (e) { /* se reintenta en el siguiente envío */ } });
-    conn.on('data', (m) => { if (!R || R.conn !== conn) return; if (m && m.k === 'prg') G.red.progresoAplicar(R.est, otro, m); else if (m && m.k === 'san') { if (G.santuario && G.santuario.visita) G.santuario.visita.recibir(R.est, otro, m); } else if (m && m.k && G.agentes && G.agentes.red) G.agentes.red.recibir(R.est, m); else G.red.aplicar(R.est, otro, m); });   /* F8: 'prg' = progreso declarado del otro móvil (requisitos de portal) */
+    conn.on('data', (m) => { if (!R || R.conn !== conn) return; recibir(R.est, otro, m); });
     const caida = () => { if (R && R.conn === conn) { R.conn = null; G.red.soltar(R.est, otro); if (G.santuario && G.santuario.visita) G.santuario.visita.soltar(R.est, otro); if (G.agentes && G.agentes.red) G.agentes.red.conectar(R.est, null); poner(R.me === 'oli' ? 'esperando' : 'reintentando'); } };
     conn.on('close', caida); conn.on('error', caida);
   }
@@ -63,5 +70,5 @@
   };
     return redPeer;
   }
-  G.redPeer = crear(); G.redPeer.crear = crear;
+  G.redPeer = crear(); G.redPeer.crear = crear; G.redPeer.recibir = recibir;
 })(typeof window !== 'undefined' ? window : globalThis);
